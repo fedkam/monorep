@@ -1,0 +1,13 @@
+$kind: http-request
+method: DELETE
+url: '{{baseUrl}}/tasks/:id'
+order: 5000
+pathVariables:
+  - key: id
+    value: '{{taskId}}'
+    description: Task id, an integer starting at 1
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('204 No Content', () => pm.response.to.have.status(204));
+    language: text/javascript

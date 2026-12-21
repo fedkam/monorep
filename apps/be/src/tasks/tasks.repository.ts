@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
 import type { Task, TaskData } from './task.types.js';
 
 // In-memory storage until a database is added. Methods are async so a
@@ -7,7 +6,9 @@ import type { Task, TaskData } from './task.types.js';
 // in TasksService.
 @Injectable()
 export class TasksRepository {
-  private readonly tasks = new Map<string, Task>();
+  private readonly tasks = new Map<number, Task>();
+  // Ids are sequential and start at 1; deleted ids are never reused.
+  private nextId = 1;
 
   constructor() {
     const seed: TaskData[] = [
@@ -16,7 +17,7 @@ export class TasksRepository {
       { title: 'Add a database', isDone: false },
     ];
     for (const data of seed) {
-      const id = randomUUID();
+      const id = this.nextId++;
       this.tasks.set(id, { id, ...data });
     }
   }
@@ -25,19 +26,19 @@ export class TasksRepository {
     return [...this.tasks.values()].map((task) => ({ ...task }));
   }
 
-  async findById(id: string): Promise<Task | null> {
+  async findById(id: number): Promise<Task | null> {
     const task = this.tasks.get(id);
     return task ? { ...task } : null;
   }
 
   async create(data: TaskData): Promise<Task> {
-    const task: Task = { id: randomUUID(), ...data };
+    const task: Task = { id: this.nextId++, ...data };
     this.tasks.set(task.id, task);
     return { ...task };
   }
 
   // Returns null when there is no task with this id.
-  async update(id: string, patch: Partial<TaskData>): Promise<Task | null> {
+  async update(id: number, patch: Partial<TaskData>): Promise<Task | null> {
     const task = this.tasks.get(id);
     if (!task) {
       return null;
@@ -47,7 +48,7 @@ export class TasksRepository {
     return { ...updated };
   }
 
-  async delete(id: string): Promise<boolean> {
+  async delete(id: number): Promise<boolean> {
     return this.tasks.delete(id);
   }
 }

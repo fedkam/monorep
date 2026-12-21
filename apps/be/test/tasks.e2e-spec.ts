@@ -5,7 +5,7 @@ import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
 
-const MISSING_ID = '00000000-0000-4000-8000-000000000000';
+const MISSING_ID = 999;
 
 describe('TasksController (e2e)', () => {
   let app: INestApplication<App>;
@@ -25,9 +25,9 @@ describe('TasksController (e2e)', () => {
     await app.close();
   });
 
-  async function firstTaskId(): Promise<string> {
+  async function firstTaskId(): Promise<number> {
     const res = await request(app.getHttpServer()).get('/tasks').expect(200);
-    return (res.body as { id: string }[])[0].id;
+    return (res.body as { id: number }[])[0].id;
   }
 
   it('GET /tasks lists the tasks', async () => {
@@ -35,10 +35,16 @@ describe('TasksController (e2e)', () => {
 
     expect(res.body).toHaveLength(3);
     expect(res.body[0]).toEqual({
-      id: expect.any(String),
+      id: expect.any(Number),
       title: expect.any(String),
       isDone: expect.any(Boolean),
     });
+  });
+
+  it('GET /tasks gives the seeded tasks ids 1, 2, 3', async () => {
+    const res = await request(app.getHttpServer()).get('/tasks').expect(200);
+
+    expect((res.body as { id: number }[]).map((t) => t.id)).toEqual([1, 2, 3]);
   });
 
   it('GET /tasks/:id returns the task', async () => {
@@ -55,6 +61,10 @@ describe('TasksController (e2e)', () => {
     return request(app.getHttpServer()).get(`/tasks/${MISSING_ID}`).expect(404);
   });
 
+  it('GET /tasks/:id returns 400 for a non-numeric id', () => {
+    return request(app.getHttpServer()).get('/tasks/abc').expect(400);
+  });
+
   it('POST /tasks creates a task that is not done', async () => {
     const res = await request(app.getHttpServer())
       .post('/tasks')
@@ -62,10 +72,21 @@ describe('TasksController (e2e)', () => {
       .expect(201);
 
     expect(res.body).toEqual({
-      id: expect.any(String),
+      id: 4,
       title: 'Ship it',
       isDone: false,
     });
+  });
+
+  it('POST /tasks does not reuse the id of a deleted task', async () => {
+    await request(app.getHttpServer()).delete('/tasks/3').expect(204);
+
+    const res = await request(app.getHttpServer())
+      .post('/tasks')
+      .send({ title: 'Next' })
+      .expect(201);
+
+    expect(res.body.id).toBe(4);
   });
 
   it('POST /tasks returns 400 for a null title', () => {

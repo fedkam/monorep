@@ -1,0 +1,24 @@
+$kind: http-request
+method: POST
+url: '{{baseUrl}}/tasks'
+order: 3000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Buy milk",
+      "isDone": false
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('201 Created', () => pm.response.to.have.status(201));
+
+      // Update task, Get task and Delete task use the id of the task created here.
+      const { id } = pm.response.json();
+      pm.test('id is a number', () => pm.expect(id).to.be.a('number'));
+      pm.environment.set('taskId', String(id));
+    language: text/javascript

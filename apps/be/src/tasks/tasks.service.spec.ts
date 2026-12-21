@@ -3,7 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TasksRepository } from './tasks.repository.js';
 import { TasksService } from './tasks.service.js';
 
-const ID = '3f1c2a8e-6b0d-4c55-9a1e-2f7d8b9c0e11';
+const ID = 1;
 const task = { id: ID, title: 'Write tests', isDone: false };
 
 describe('TasksService', () => {

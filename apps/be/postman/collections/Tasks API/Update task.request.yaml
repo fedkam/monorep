@@ -1,0 +1,28 @@
+$kind: http-request
+method: PATCH
+url: '{{baseUrl}}/tasks/:id'
+order: 4000
+pathVariables:
+  - key: id
+    value: '{{taskId}}'
+    description: Task id, an integer starting at 1
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Buy oat milk",
+      "isDone": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200 OK', () => pm.response.to.have.status(200));
+      pm.test('task is updated', () => {
+        const task = pm.response.json();
+        pm.expect(task.title).to.eql('Buy oat milk');
+        pm.expect(task.isDone).to.eql(true);
+      });
+    language: text/javascript

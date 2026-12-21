@@ -7,6 +7,7 @@
 - `apps/*` — приложения. Сейчас `apps/be` (NestJS). Фронтенд будет в `apps/fe`.
 - `packages/*` — общий код и конфиги (контракты API, базовые tsconfig). Пока пусто.
 - Корневого `tsconfig.json` нет и не нужно: у каждого пакета свой.
+- Коллекции Postman: `apps/<app>/postman/`, Postman workspace привязан к папке приложения (Native Git, `apps/<app>/.postman/resources.yaml`). Окружение `local` без секретов.
 
 ## Правила
 

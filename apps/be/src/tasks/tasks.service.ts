@@ -14,7 +14,7 @@ export class TasksService {
     return tasks.map(toTaskResponse);
   }
 
-  async findOne(id: string): Promise<TaskResponseDto> {
+  async findOne(id: number): Promise<TaskResponseDto> {
     const task = await this.tasksRepository.findById(id);
     if (!task) {
       throw this.notFound(id);
@@ -31,7 +31,7 @@ export class TasksService {
   }
 
   // Updates in one repository call, without reading the task first.
-  async update(id: string, dto: UpdateTaskDto): Promise<TaskResponseDto> {
+  async update(id: number, dto: UpdateTaskDto): Promise<TaskResponseDto> {
     const patch: Partial<TaskData> = {};
     if (dto.title !== undefined) {
       patch.title = dto.title;
@@ -46,14 +46,14 @@ export class TasksService {
     return toTaskResponse(task);
   }
 
-  async remove(id: string): Promise<void> {
+  async remove(id: number): Promise<void> {
     const deleted = await this.tasksRepository.delete(id);
     if (!deleted) {
       throw this.notFound(id);
     }
   }
 
-  private notFound(id: string): NotFoundException {
+  private notFound(id: number): NotFoundException {
     return new NotFoundException(`Task ${id} not found`);
   }
 }

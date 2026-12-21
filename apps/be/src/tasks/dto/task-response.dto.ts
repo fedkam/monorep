@@ -1,7 +1,7 @@
 import type { Task } from '../task.types.js';
 
 export class TaskResponseDto {
-  id: string;
+  id: number;
   title: string;
   isDone: boolean;
 }
