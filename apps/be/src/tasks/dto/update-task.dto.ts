@@ -1,4 +1,4 @@
-import { IsBoolean, IsString, Length, ValidateIf } from 'class-validator';
+import { IsBoolean, IsNotEmpty, IsString, Length, ValidateIf } from 'class-validator';
 import { AtLeastOneOf } from './at-least-one-of.validator.js';
 import { Trim } from './trim.transform.js';
 
@@ -8,6 +8,7 @@ export class UpdateTaskDto {
   @Trim()
   @ValidateIf((_, value) => value !== undefined)
   @IsString()
+  @IsNotEmpty()
   @Length(1, 200)
   title?: string;
 
